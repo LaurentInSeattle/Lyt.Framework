@@ -8,13 +8,13 @@ public static class ResourcesUtilities
 
     static ResourcesUtilities() => ExecutingAssembly = Assembly.GetExecutingAssembly();
 
-    public static void SetResourcesPath(string resourcePath )
+    public static void SetResourcesPath(string resourcePath)
         => ResourcesUtilities.ResourcesPath = resourcePath;
 
     public static void SetExecutingAssembly(Assembly executingAssembly)
     {
         ResourcesUtilities.ExecutingAssembly = executingAssembly;
-        DumpEmbeddedResourceNames();
+        // DumpEmbeddedResourceNames();
     }
 
     public static List<string> EnumerateEmbeddedResourceNames(string filter)
@@ -26,10 +26,10 @@ public static class ResourcesUtilities
             // if (name.Contains(ResourcesPath) && name.EndsWith(ResourcesExtension))
             if (name.Contains(ResourcesPath))
             {
-                Debug.WriteLine(name);
-                if ( ! string.IsNullOrWhiteSpace(filter ))
+                // Debug.WriteLine(name);
+                if (!string.IsNullOrWhiteSpace(filter))
                 {
-                    if ( ! name.Contains(filter))
+                    if (!name.Contains(filter))
                     {
                         continue;
                     }
@@ -48,8 +48,8 @@ public static class ResourcesUtilities
 #if DEBUG 
         if (!resourceNames.Select(str => str.EndsWith(name)).Any())
         {
-            if ( Debugger.IsAttached) { Debugger.Break(); }
-        } 
+            if (Debugger.IsAttached) { Debugger.Break(); }
+        }
 #endif
         return resourceNames.Single(str => str.EndsWith(name));
     }
