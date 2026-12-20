@@ -1,7 +1,5 @@
 ﻿namespace Lyt.Framework.Interfaces.Localizing;
 
-using System.Diagnostics.CodeAnalysis;
-
 public interface ILocalizer
 {
     /// <summary> Configures the localizer </summary>
@@ -21,5 +19,10 @@ public interface ILocalizer
     /// Returns a (potentially long) localized string from the provided key, 
     /// requiring access to resources, files, database, etc... 
     /// </summary>
-    string LookupResource(string localizationKey); 
+    string LookupResource(string localizationKey);
+
+    /// <summary> Localize date time managing special case of Japanese </summary>
+    /// <param name="dateTime"></param>
+    /// <returns>date and time long strings</returns>
+    Tuple<string, string> DateTimeStrings(DateTime dateTime); 
 }
