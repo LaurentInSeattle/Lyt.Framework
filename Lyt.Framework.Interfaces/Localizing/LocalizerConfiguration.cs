@@ -30,6 +30,10 @@ public sealed class LocalizerConfiguration
         => string.Format(
             "{0}{1}{2}", this.LanguagesFilePrefix, targetLanguage, this.LanguagesFileExtension);
 
+    public string ResourceFileEmbeddedExtendedPathString(string targetLanguage)
+        => string.Format(
+            "{0}{1}_*{2}", this.LanguagesFilePrefix, targetLanguage, this.LanguagesFileExtension);
+
     // These two utilities are Avalonia specific.
     public string ResourceFileUriString(string targetLanguage)
         => string.Format(

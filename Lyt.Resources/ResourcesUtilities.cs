@@ -23,13 +23,44 @@ public static class ResourcesUtilities
         var list = ExecutingAssembly.GetManifestResourceNames().ToList();
         foreach (string name in list)
         {
-            // if (name.Contains(ResourcesPath) && name.EndsWith(ResourcesExtension))
             if (name.Contains(ResourcesPath))
             {
-                // Debug.WriteLine(name);
                 if (!string.IsNullOrWhiteSpace(filter))
                 {
                     if (!name.Contains(filter))
+                    {
+                        continue;
+                    }
+                }
+
+                resourceNames.Add(name);
+            }
+        }
+
+        return resourceNames;
+    }
+
+    public static List<string> EnumerateEmbeddedResourceNamesWithWildcard(string filter)
+    {
+        List<string> resourceNames = [];
+        string[] tokens = filter.Split("*", StringSplitOptions.RemoveEmptyEntries); 
+        if ( tokens.Length != 2)
+        {
+            return resourceNames;
+        }
+
+        string startsWith = tokens[0];
+        string endsWith = tokens[1];
+
+        var list = ExecutingAssembly.GetManifestResourceNames().ToList();
+        foreach (string name in list)
+        {
+            // TODO : Fix ! 
+            // if (name.Contains(ResourcesPath))
+            {
+                if (!string.IsNullOrWhiteSpace(filter))
+                {
+                    if (!name.Contains(startsWith) || ! name.EndsWith(endsWith)) 
                     {
                         continue;
                     }
