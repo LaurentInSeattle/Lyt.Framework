@@ -405,6 +405,66 @@ public sealed class FileManagerModel : ModelBase, IModel
         }
     }
 
+    public T LoadBinary<T>(FileId fileId) where T : class
+    {
+        fileId.Deconstruct(out Area area, out Kind kind, out string name, out string subFolder);
+        return this.LoadBinary<T>(area, kind, name, subFolder);
+    }
+
+    public T LoadBinary<T>(Area area, Kind kind, string name, string subFolder) where T : class
+    {
+        try
+        {
+            if (area == Area.Resources)
+            {
+                throw new NotSupportedException("Use LoadResourceFromStream<T>");
+            }
+
+            string extension = FileManagerModel.ExtensionFromKind(kind);
+            if (kind != Kind.BinaryNoExtension)
+            {
+                if (name.EndsWith(extension))
+                {
+                    name = name.Replace(extension, string.Empty);
+                }
+            }
+
+            string areaPath =
+                string.IsNullOrWhiteSpace(subFolder) ?
+                    this.PathFromArea(area) :
+                    Path.Combine(this.PathFromArea(area), subFolder);
+            string path =
+                kind == Kind.BinaryNoExtension ?
+                    Path.Combine(areaPath, name) :
+                    Path.Combine(areaPath, string.Concat(name, extension));
+            switch (kind)
+            {
+                default:
+                case Kind.Text:
+                case Kind.Json:
+                case Kind.JsonCompressed:
+                    throw new NotSupportedException("Not Binary format.");
+
+                case Kind.Binary:
+                case Kind.BinaryNoExtension:
+                    if (typeof(T) == typeof(byte[]))
+                    {
+                        byte[] data = File.ReadAllBytes(path);
+                        // ! T is byte[] 
+                        return (data as T)!;
+                    }
+
+                    throw new NotSupportedException("Type mismatch: expected 'byte[]'");
+            }
+        }
+        catch (Exception ex)
+        {
+            string msg = "Failed to load " + area.ToString() + " - " + name + " - " + kind.ToString();
+            this.Logger.Fatal(msg);
+            throw new Exception(msg, ex);
+        }
+    }
+
     public T Load<T>(FileId fileId, JsonTypeInfo<T> jsonTypeInfo) where T : class
     {
         fileId.Deconstruct(out Area area, out Kind kind, out string name, out string subFolder);
@@ -534,6 +594,52 @@ public sealed class FileManagerModel : ModelBase, IModel
             Debug.WriteLine(ex);
         }
     }
+    public void SaveBinary<T>(FileId fileId, T content) where T : class
+    {
+        fileId.Deconstruct(out Area area, out Kind kind, out string name, out string subFolder);
+        this.SaveBinary<T>(area, kind, name, content, subFolder);
+    }
+
+    public void SaveBinary<T>(Area area, Kind kind, string name, T content, string subFolder = "") where T : class
+    {
+        try
+        {
+            if (area == Area.Resources)
+            {
+                throw new NotSupportedException("Cant save resource files");
+            }
+
+            string path = this.MakePath(area, kind, name, subFolder);
+            switch (kind)
+            {
+                default:
+                case Kind.Text:
+                case Kind.Json:
+                case Kind.JsonCompressed:
+                    throw new NotSupportedException("Not binary format.");
+
+                case Kind.Binary:
+                case Kind.BinaryNoExtension:
+                    if (content is byte[] data)
+                    {
+                        File.WriteAllBytes(path, data);
+                    }
+                    else
+                    {
+                        throw new NotSupportedException("Unsupported binary format: byte[] required.");
+                    }
+
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            string msg = "Failed to save for " + area.ToString() + " - " + name + kind.ToString();
+            this.Logger.Fatal(msg);
+            throw new Exception(msg, ex);
+        }
+    }
+
 
     public void Save<T>(FileId fileId, T content, JsonTypeInfo<T> jsonTypeInfo) where T : class
     {
