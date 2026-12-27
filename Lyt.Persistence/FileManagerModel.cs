@@ -271,46 +271,6 @@ public sealed class FileManagerModel : ModelBase, IModel
         }
     }
 
-    //public string Serialize<T>(T deserialized) where T : class
-    //{
-    //    try
-    //    {
-    //        string serialized = JsonSerializer.Serialize(deserialized, this.jsonSerializerOptions);
-    //        if (!string.IsNullOrWhiteSpace(serialized))
-    //        {
-    //            return serialized;
-    //        }
-
-    //        throw new Exception();
-    //    }
-    //    catch (Exception ex)
-    //    {
-    //        string msg = "Failed to serialize " + typeof(T).FullName + "\n" + ex.ToString();
-    //        this.Logger.Error(msg);
-    //        throw new Exception(msg, ex);
-    //    }
-    //}
-
-    //public T Deserialize<T>(string serialized) where T : class
-    //{
-    //    try
-    //    {
-    //        object? deserialized = JsonSerializer.Deserialize<T>(serialized, this.jsonSerializerOptions);
-    //        if (deserialized is T deserializedOfT)
-    //        {
-    //            return deserializedOfT;
-    //        }
-
-    //        throw new Exception();
-    //    }
-    //    catch (Exception ex)
-    //    {
-    //        string msg = "Failed to deserialize " + typeof(T).FullName + "\n" + ex.ToString();
-    //        this.Logger.Fatal(msg);
-    //        throw new Exception(msg, ex);
-    //    }
-    //}
-
     public string Serialize<T>(T deserialized , JsonTypeInfo<T> jsonTypeInfo) where T : class
     {
         try
