@@ -7,20 +7,29 @@ internal class GoogleTranslate
 
     private readonly HttpClient client;
 
+    private bool isBlocked;
+
     public GoogleTranslate()
     {
         this.client = new();
         this.client.DefaultRequestHeaders.Add("UserAgent", UserAgent);
         this.client.Timeout = TimeSpan.FromSeconds(10);
+        this.isBlocked = false;
     }
 
     public async Task<Tuple<bool, string>> Translate(
         string sourceText, string sourceLanguageKey, string destinationLanguageKey)
     {
+        if (this.isBlocked)
+        {
+            Debug.WriteLine(" Failed to translate: Blocked");
+            return new Tuple<bool, string>(false, " Failed to translate: Blocked");
+        }
+
         try
         {
             string encodedSourceText = HttpUtility.UrlEncode(sourceText);
-            string url = 
+            string url =
                 string.Format(
                     GoogleTranslatorUrl, sourceLanguageKey, destinationLanguageKey, encodedSourceText);
             using var response = await this.client.GetAsync(url);
@@ -54,15 +63,19 @@ internal class GoogleTranslate
                 }
 
                 throw new Exception("Deserialization Error");
-            } 
+            }
             else
             {
+                // Assuming here this ia a block. 
+                // If we are blocked do not submit additional requests
+                this.isBlocked = true;
+                Debug.WriteLine(" Failed to translate: " + response.ReasonPhrase);
                 return new Tuple<bool, string>(false, response.ReasonPhrase ?? "No reason provided.");
             }
         }
         catch (Exception ex)
         {
-            Debug.WriteLine(ex); 
+            Debug.WriteLine(ex);
             return new Tuple<bool, string>(false, ex.Message);
         }
     }

@@ -3,7 +3,9 @@
 public class TranslatorService(ILogger logger)
 {
     private readonly ILogger logger = logger;
-    // private readonly GoogleTranslate googleTranslate = new();
+    
+    private readonly GoogleTranslate googleTranslate = new();
+
     private readonly LibreTranslate libreTranslate = 
         new(new LibreTranslateOptions()
         {
@@ -24,8 +26,8 @@ public class TranslatorService(ILogger logger)
             {
                 default:
                 case ProviderKey.Google:
-                    // return await this.googleTranslate.Translate(sourceText, sourceLanguageKey, destinationLanguageKey);
-                    return Tuple.Create(false, "No longer supported"); ; 
+                    return await this.googleTranslate.Translate(sourceText, sourceLanguageKey, destinationLanguageKey);
+                    // return Tuple.Create(false, "No longer supported"); ; 
 
                 case ProviderKey.LibreTranslate:
                     var libreTranslation = 
